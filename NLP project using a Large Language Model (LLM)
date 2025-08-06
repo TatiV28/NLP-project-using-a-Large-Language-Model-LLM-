@@ -1,0 +1,43 @@
+from transformers import pipeline
+import sys
+
+def initialize_summarizer():
+    """Initialize the BART summarization pipeline."""
+    return pipeline("summarization", model="facebook/bart-large-cnn")
+
+def summarize_text(summarizer, text, max_len=150, min_len=30):
+    """Summarize the input text using the provided summarizer."""
+    try:
+        summary = summarizer(text, max_length=max_len, min_length=min_len, do_sample=False)
+        return summary[0]['summary_text']
+    except Exception as e:
+        return f"Error during summarization: {str(e)}"
+
+def main():
+    """Main function to run the text summarization tool."""
+    print("Text Summarization Tool (Press 'q' to quit)")
+    summarizer = initialize_summarizer()
+
+    while True:
+        print("\nEnter text to summarize (or 'q' to exit):")
+        user_input = ""
+        while True:
+            line = input()
+            if line.strip() == "":
+                break
+            user_input += line + " "
+
+        user_input = user_input.strip()
+        if user_input.lower() == 'q':
+            print("Exiting...")
+            break
+        if not user_input:
+            print("Please enter some text.")
+            continue
+
+        summary = summarize_text(summarizer, user_input)
+        print("\nSummary:")
+        print(summary)
+
+if __name__ == "__main__":
+    main()
